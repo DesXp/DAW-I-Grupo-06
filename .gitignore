@@ -1,0 +1,43 @@
+# Documentos y notas locales
+*.doc
+*.docx
+*.txt
+docs/
+
+# Java / Maven (Backend)
+backend/target/
+target/
+*.class
+*.jar
+*.war
+*.ear
+*.log
+.mvn/timing.properties
+.mvn/wrapper/maven-wrapper.jar
+
+# Angular / Node (Frontend)
+node_modules/
+dist/
+.angular/
+out-tsc/
+coverage/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.npm
+
+# IDEs y Editores
+.idea/
+*.iml
+*.ipr
+*.iws
+.vscode/
+.settings/
+.project
+.classpath
+.factorypath
+
+# Sistema Operativo
+.DS_Store
+Thumbs.db
+desktop.ini
