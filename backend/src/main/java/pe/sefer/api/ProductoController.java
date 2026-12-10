@@ -13,9 +13,9 @@ public class ProductoController {
   return ResponseEntity.status(HttpStatus.CREATED).body(repo.save(x));
  }
  @PutMapping("/{id}") public ResponseEntity<?> update(@PathVariable Long id,@RequestBody Producto x){
-  if(!repo.existsById(id))return ResponseEntity.notFound().build(); x.setId(id);return ResponseEntity.ok(repo.save(x));
+  if(!repo.existsById(id))return ResponseEntity.status(HttpStatus.NOT_FOUND).body(Map.of("message","Producto no encontrado")); x.setId(id);return ResponseEntity.ok(repo.save(x));
  }
  @DeleteMapping("/{id}") public ResponseEntity<?> delete(@PathVariable Long id){
-  if(!repo.existsById(id))return ResponseEntity.notFound().build(); repo.deleteById(id);return ResponseEntity.noContent().build();
+  if(!repo.existsById(id))return ResponseEntity.status(HttpStatus.NOT_FOUND).body(Map.of("message","Producto no encontrado")); repo.deleteById(id);return ResponseEntity.noContent().build();
  }
 }
