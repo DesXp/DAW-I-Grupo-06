@@ -7,69 +7,85 @@ import org.springframework.transaction.annotation.Transactional;
 import pe.sefer.model.Cliente;
 
 import java.util.List;
-import java.util.Optional;
 
-import static org.assertj.core.api.Assertions.assertThat;
+import static org.junit.jupiter.api.Assertions.*;
 
 @SpringBootTest
 @Transactional
 class ClienteRepositoryTest {
 
     @Autowired
-    private ClienteRepository clienteRepository;
+    private ClienteRepository repo;
 
-    private Cliente crearClienteDePrueba(String razonSocial, String documento) {
+    @Test
+    void pruebaInsertar() {
         Cliente cliente = new Cliente();
-        cliente.setRazonSocial(razonSocial);
-        cliente.setDocumento(documento);
+        cliente.setRazonSocial("Bodega Prueba SAC");
+        cliente.setDocumento("20123456789");
         cliente.setTelefono("999888777");
         cliente.setDireccion("Av. Venezuela 1450");
         cliente.setDistrito("Breña");
-        cliente.setReferencia("Cerca al ovalo");
+        cliente.setReferencia("Cerca al óvalo");
         cliente.setActivo(true);
-        return cliente;
+
+        Cliente guardado = repo.save(cliente);
+
+        assertNotNull(guardado.getId());
+        assertEquals("Bodega Prueba SAC", guardado.getRazonSocial());
     }
 
     @Test
-    void debeInsertarCliente() {
-        Cliente guardado = clienteRepository.save(crearClienteDePrueba("Bodega Prueba SAC", "20123456789"));
+    void pruebaListar() {
+        Cliente cliente = new Cliente();
+        cliente.setRazonSocial("Minimarket Listado");
+        cliente.setDocumento("10456789012");
+        cliente.setTelefono("999111222");
+        cliente.setDireccion("Jr. Huancayo 320");
+        cliente.setDistrito("Breña");
+        cliente.setActivo(true);
+        repo.save(cliente);
 
-        assertThat(guardado.getId()).isNotNull();
-        assertThat(guardado.getRazonSocial()).isEqualTo("Bodega Prueba SAC");
+        List<Cliente> lista = repo.findAll();
+
+        assertFalse(lista.isEmpty());
+        assertTrue(lista.stream().anyMatch(c -> "Minimarket Listado".equals(c.getRazonSocial())));
     }
 
     @Test
-    void debeListarClientes() {
-        clienteRepository.save(crearClienteDePrueba("Minimarket Listado", "10456789012"));
-
-        List<Cliente> clientes = clienteRepository.findAll();
-
-        assertThat(clientes).isNotEmpty();
-        assertThat(clientes).anyMatch(c -> "Minimarket Listado".equals(c.getRazonSocial()));
-    }
-
-    @Test
-    void debeActualizarCliente() {
-        Cliente guardado = clienteRepository.save(crearClienteDePrueba("Cliente Original", "10111222333"));
+    void pruebaActualizar() {
+        Cliente cliente = new Cliente();
+        cliente.setRazonSocial("Cliente Original");
+        cliente.setDocumento("10111222333");
+        cliente.setTelefono("988777666");
+        cliente.setDireccion("Av. Arica 410");
+        cliente.setDistrito("Breña");
+        cliente.setActivo(true);
+        Cliente guardado = repo.save(cliente);
 
         guardado.setRazonSocial("Cliente Modificado");
         guardado.setDistrito("Pueblo Libre");
-        clienteRepository.saveAndFlush(guardado);
+        repo.saveAndFlush(guardado);
 
-        Cliente actualizado = clienteRepository.findById(guardado.getId()).orElseThrow();
-        assertThat(actualizado.getRazonSocial()).isEqualTo("Cliente Modificado");
-        assertThat(actualizado.getDistrito()).isEqualTo("Pueblo Libre");
+        Cliente actualizado = repo.findById(guardado.getId()).orElseThrow();
+        assertEquals("Cliente Modificado", actualizado.getRazonSocial());
+        assertEquals("Pueblo Libre", actualizado.getDistrito());
     }
 
     @Test
-    void debeEliminarCliente() {
-        Cliente guardado = clienteRepository.save(crearClienteDePrueba("Cliente Temporal", "10999888777"));
+    void pruebaEliminar() {
+        Cliente cliente = new Cliente();
+        cliente.setRazonSocial("Cliente Temporal");
+        cliente.setDocumento("10999888777");
+        cliente.setTelefono("977666555");
+        cliente.setDireccion("Av. Brasil 900");
+        cliente.setDistrito("Breña");
+        cliente.setActivo(true);
+        Cliente guardado = repo.save(cliente);
         Long id = guardado.getId();
 
-        clienteRepository.deleteById(id);
-        clienteRepository.flush();
+        repo.deleteById(id);
+        repo.flush();
 
-        Optional<Cliente> resultado = clienteRepository.findById(id);
-        assertThat(resultado).isEmpty();
+        assertTrue(repo.findById(id).isEmpty());
     }
 }
